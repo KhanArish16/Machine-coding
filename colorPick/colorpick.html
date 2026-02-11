@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Color Picker</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .color-picker {
+        max-width: 400px;
+        width: 100%;
+      }
+
+      /* Color grid */
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+        gap: 12px;
+      }
+
+      /* Color square */
+      .color-box {
+        min-width: 50px;
+        min-height: 50px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      /* Hover effect */
+      .color-box:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      }
+
+      /* Selected color */
+      .color-box.selected {
+        outline: 3px solid #000;
+      }
+
+      /* Info section */
+      .color-info {
+        margin-top: 20px;
+        text-align: center;
+      }
+
+      .preview {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+
+      .no-selection {
+        color: #777;
+        font-style: italic;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="color-picker">
+      <div class="color-grid" id="colorGrid"></div>
+
+      <div class="color-info" id="colorInfo">
+        <p class="no-selection">No color selected</p>
+      </div>
+    </div>
+
+    <script>
+      const colors = [
+        { name: "Red", hex: "#FF0000" },
+        { name: "Blue", hex: "#0000FF" },
+        { name: "Green", hex: "#00FF00" },
+        { name: "Yellow", hex: "#FFFF00" },
+        { name: "Purple", hex: "#800080" },
+        { name: "Orange", hex: "#FFA500" },
+        { name: "Pink", hex: "#FFC0CB" },
+        { name: "Cyan", hex: "#00FFFF" },
+      ];
+
+      const colorGrid = document.getElementById("colorGrid");
+      const colorInfo = document.getElementById("colorInfo");
+      let selectedBox = null;
+
+      colors.forEach((color) => {
+        const box = document.createElement("div");
+        box.className = "color-box";
+        box.style.backgroundColor = color.hex;
+
+        box.addEventListener("click", () => {
+          if (selectedBox) {
+            selectedBox.classList.remove("selected");
+          }
+
+          box.classList.add("selected");
+          selectedBox = box;
+
+          colorInfo.innerHTML = `
+          <div class="preview" style="background-color: ${color.hex};"></div>
+          <p><strong>Color Name:</strong> ${color.name}</p>
+          <p><strong>Hex Value:</strong> ${color.hex}</p>
+        `;
+        });
+
+        colorGrid.appendChild(box);
+      });
+    </script>
+  </body>
+</html>

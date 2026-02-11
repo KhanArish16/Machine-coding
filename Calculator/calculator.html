@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Professional Calculator</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: sans-serif;
+      }
+      body {
+        background-color: #f8fafc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .container {
+        background: white;
+        width: 100%;
+        max-width: 900px;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .header h1 {
+        color: #2563eb;
+        font-size: 1.5rem;
+      }
+      .badge {
+        background: #f59e0b;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+      }
+
+      /* Calculator Body */
+      .calculator {
+        background: #333;
+        width: 320px;
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      .display {
+        grid-column: span 4;
+        background: #000;
+        color: white;
+        text-align: right;
+        padding: 20px;
+        font-size: 2.5rem;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        min-height: 80px;
+        overflow: hidden;
+      }
+
+      button {
+        border: none;
+        border-radius: 8px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: pointer;
+        padding: 15px 0;
+        transition:
+          transform 0.1s,
+          opacity 0.2s;
+      }
+      button:active {
+        transform: scale(0.95);
+        opacity: 0.8;
+      }
+
+      .btn-gray {
+        background: #a5a5a5;
+        color: black;
+      }
+      .btn-dark {
+        background: #505050;
+        color: white;
+      }
+      .btn-orange {
+        background: #ff9f0a;
+        color: white;
+      }
+      .btn-zero {
+        grid-column: span 2;
+      }
+      .active-op {
+        border: 2px solid white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>4. Simple Calculator</h1>
+        
+      </div>
+      <div class="calculator">
+        <div id="display" class="display">0</div>
+
+        <button class="btn-gray" onclick="clearAll()">AC</button>
+        <button class="btn-gray" onclick="clearEntry()">C</button>
+        <button class="btn-gray" onclick="toggleSign()">±</button>
+        <button class="btn-orange op" data-op="/">÷</button>
+
+        <button class="btn-dark num">7</button>
+        <button class="btn-dark num">8</button>
+        <button class="btn-dark num">9</button>
+        <button class="btn-orange op" data-op="*">×</button>
+
+        <button class="btn-dark num">4</button>
+        <button class="btn-dark num">5</button>
+        <button class="btn-dark num">6</button>
+        <button class="btn-orange op" data-op="-">−</button>
+
+        <button class="btn-dark num">1</button>
+        <button class="btn-dark num">2</button>
+        <button class="btn-dark num">3</button>
+        <button class="btn-orange op" data-op="+">+</button>
+
+        <button class="btn-dark num btn-zero">0</button>
+        <button class="btn-dark num">.</button>
+        <button class="btn-orange" onclick="calculate()">=</button>
+      </div>
+    </div>
+
+    <script>
+    let displayValue = '0';
+    let firstValue = null;
+    let operator = null;
+    let waitingForSecondValue = false;
+
+    const display = document.getElementById('display');
+
+    function updateDisplay() {
+        // Limit display to 9 digits to avoid overflow
+        display.innerText = displayValue.toString().substring(0, 9);
+    }
+
+    // Handle Numbers
+    document.querySelectorAll('.num').forEach(button => {
+        button.addEventListener('click', () => {
+            const val = button.innerText;
+            if (waitingForSecondValue) {
+                displayValue = val;
+                waitingForSecondValue = false;
+            } else {
+                displayValue = displayValue === '0' ? val : displayValue + val;
+            }
+            updateDisplay();
+        });
+    });
+
+    // Handle Operators
+    document.querySelectorAll('.op').forEach(button => {
+        button.addEventListener('click', () => {
+            const op = button.getAttribute('data-op');
+            
+            if (firstValue === null) {
+                firstValue = parseFloat(displayValue);
+            } else if (operator) {
+                const result = performCalculation(firstValue, parseFloat(displayValue), operator);
+                displayValue = String(result);
+                firstValue = result;
+            }
+
+            waitingForSecondValue = true;
+            operator = op;
+            updateDisplay();
+        });
+    });
+
+    function performCalculation(first, second, op) {
+        if (op === '+') return first + second;
+        if (op === '-') return first - second;
+        if (op === '*') return first * second;
+        if (op === '/') {
+            if (second === 0) return "Error";
+            return first / second;
+        }
+        return second;
+    }
+
+    function calculate() {
+        if (operator === null || waitingForSecondValue) return;
+        const result = performCalculation(firstValue, parseFloat(displayValue), operator);
+        displayValue = String(result);
+        firstValue = null;
+        operator = null;
+        waitingForSecondValue = false;
+        updateDisplay();
+    }
+
+    function clearAll() {
+        displayValue = '0';
+        firstValue = null;
+        operator = null;
+        waitingForSecondValue = false;
+        updateDisplay();
+    }
+
+    function toggleSign() {
+        displayValue = (parseFloat(displayValue) * -1).toString();
+        updateDisplay();
+    }
+
+    // Keyboard Support
+    window.addEventListener('keydown', (e) => {
+        if (e.key >= 0 && e.key <= 9) document.querySelectorAll('.num')[9 - e.key]?.click(); // Simplified mapping
+        if (e.key === 'Enter') calculate();
+        if (e.key === 'Escape') clearAll();
+    });
+</script>
+</body>
+</html>
+  </body>
+</html>
